@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Voucher Panel</title>
+<style>
+:root{--red:#ff1744;--red2:#ff4d6d;--white:#f8fbff;--ink:#f5f7fb;--bg:#08090d;--panel:#11131a;--panel2:#171922;--line:#ff3158;--muted:#aab1c2}
+*{box-sizing:border-box}html{color-scheme:dark}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#42101e 0%,#141018 42%,#07080c 78%);font:13px Arial,Helvetica,sans-serif;color:var(--ink);min-height:100vh}
+.topbar{background:linear-gradient(90deg,#a90025,#ff1744 48%,#a90025);color:#fff;text-align:center;font-weight:800;letter-spacing:2px;padding:13px;font-size:16px;text-transform:uppercase;border-bottom:1px solid #ff8a9f;box-shadow:0 0 10px #ff174477,0 0 28px #ff174433;text-shadow:0 0 8px #fff,0 0 18px #ff9aaa}
+.wrap{padding:14px;max-width:100%;margin:auto}.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;padding:10px;background:#101119d9;border:1px solid #ff315866;border-radius:9px;box-shadow:0 0 14px #ff17441c,inset 0 0 14px #ffffff04}
+input,textarea,button,select{font:inherit}input[type=search],select{min-width:220px;flex:1;padding:10px 12px;border:1px solid #ff4768;border-radius:5px;background:#090b11;color:#fff;outline:none;box-shadow:inset 0 0 8px #ff174411}input[type=search]::placeholder{color:#9ca3b5}input:focus,select:focus,textarea:focus{border-color:#fff;box-shadow:0 0 8px #ff3158aa}
+button{border:1px solid transparent;border-radius:5px;padding:9px 12px;cursor:pointer;font-weight:700;transition:transform .15s,box-shadow .15s,filter .15s}button:hover{transform:translateY(-1px);filter:brightness(1.12)}.primary{background:linear-gradient(135deg,#ff1744,#c90032);color:#fff;border-color:#ff8096;box-shadow:0 0 8px #ff174466;text-shadow:0 0 5px #fff}.secondary{background:#f6f8fc;color:#a90025;border:1px solid #fff;box-shadow:0 0 7px #ffffff33}.danger{background:#250b12;color:#ffb4c2;border:1px solid #ff3158;box-shadow:0 0 7px #ff174433}
+.table-wrap{overflow:auto;background:#0b0d13;border:1px solid #ff3158;border-radius:8px;box-shadow:0 0 10px #ff174455,0 0 28px #ff17441c;scrollbar-color:#ff3158 #151720;scrollbar-width:thin}
+table{border-collapse:separate;border-spacing:0;width:100%;min-width:1250px;table-layout:auto}th,td{border-right:1px solid #ff31585c;border-bottom:1px solid #ff31585c;padding:8px 7px;text-align:left;white-space:nowrap}th:first-child,td:first-child{border-left:1px solid #ff31585c}th{background:linear-gradient(180deg,#fff,#e9edf5);color:#a90025;font-weight:800;text-align:center;position:sticky;top:0;z-index:1;text-shadow:0 0 1px #ff8a9f;box-shadow:inset 0 -2px 0 #ff1744}th .copy-head{display:block;margin:5px auto 0;padding:4px 7px;font-size:10px;background:#fff;color:#c00032;border:1px solid #ff3158;border-radius:3px;box-shadow:0 0 5px #ff174433}
+td{background:#10121a;color:#f4f6fb}td .cell{display:flex;align-items:center;gap:7px;justify-content:space-between} .copy-cell{font-size:10px;padding:4px 6px;background:#f8fbff;border:1px solid #fff;color:#c00032;border-radius:3px;box-shadow:0 0 5px #ffffff24}tr:nth-child(even) td{background:#17131b}tr:hover td{background:#34101b;box-shadow:inset 0 0 9px #ff17441b;color:#fff}.status{color:#fff;font-weight:800;text-shadow:0 0 6px #ff3158}.actions{display:flex;gap:5px}.small-note{font-size:12px;color:#c2c7d3;margin:10px 0 0}
+.modal{display:none;position:fixed;inset:0;background:#030308e8;z-index:5;align-items:center;justify-content:center;padding:16px}.modal.open{display:flex}.dialog{width:min(720px,100%);background:#11131a;color:#f7f8fc;padding:18px;border:1px solid #ff3158;border-radius:10px;box-shadow:0 0 16px #ff174466,0 20px 60px #000b}.dialog h2{margin:0 0 8px;color:#fff;text-shadow:0 0 8px #ff3158}.dialog p{color:#b7bdcc;font-size:12px}textarea{width:100%;height:220px;padding:10px;border:1px solid #ff4768;border-radius:5px;resize:vertical;background:#080a10;color:#fff}.dialog-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#f8fbff;color:#b50030;padding:11px 16px;border:1px solid #ff3158;border-radius:7px;display:none;z-index:10;box-shadow:0 0 15px #ff174477;font-weight:800}
+#editFields input{background:#080a10!important;color:#fff!important;border:1px solid #ff4768!important}#editFields label{color:#f6f7fb}
+@media(max-width:600px){.wrap{padding:8px}.topbar{padding:11px}.toolbar button{flex:1}.toolbar{padding:8px}}
+
+/* Dropdown readable: black text on white option menu */
+select, select option, option {
+  color: #000 !important;
+  background-color: #fff !important;
+}
+select {
+  color: #000 !important;
+  background: #fff !important;
+}
+select:focus, select:hover {
+  color: #000 !important;
+  border-color: #ff1744 !important;
+  box-shadow: 0 0 10px rgba(255, 23, 68, .55);
+}
+
+/* Animated neon pulse for every Copy Kolom button */
+.copy-head {
+  color: #ff1744 !important;
+  background: #fff !important;
+  border: 1px solid #ff1744 !important;
+  box-shadow: 0 0 5px rgba(255, 23, 68, .45);
+  animation: copyColumnPulse 1.8s ease-in-out infinite;
+  transition: transform .18s ease, color .18s ease, background .18s ease, box-shadow .18s ease;
+}
+.copy-head:hover {
+  color: #fff !important;
+  background: #ff1744 !important;
+  transform: translateY(-1px) scale(1.04);
+  box-shadow: 0 0 8px #ff1744, 0 0 18px rgba(255, 23, 68, .8);
+}
+.copy-head:active { transform: scale(.96); }
+.copy-head.copied {
+  color: #111 !important;
+  background: #fff !important;
+  animation: copiedFlash .65s ease-in-out 2;
+}
+@keyframes copyColumnPulse {
+  0%, 100% { box-shadow: 0 0 3px rgba(255, 23, 68, .3); }
+  50% { box-shadow: 0 0 8px #ff1744, 0 0 15px rgba(255, 23, 68, .55); }
+}
+@keyframes copiedFlash {
+  0%, 100% { box-shadow: 0 0 3px #fff; }
+  50% { box-shadow: 0 0 12px #fff, 0 0 22px #ff1744; }
+}
+
+
+#resetDataBtn{color:#fff!important;background:linear-gradient(135deg,#ff1744,#a9002b)!important;border:1px solid #ff4968!important;box-shadow:0 0 7px rgba(255,23,68,.45);transition:transform .18s ease,box-shadow .18s ease}
+#resetDataBtn:hover{transform:translateY(-1px);box-shadow:0 0 10px #ff1744,0 0 20px rgba(255,23,68,.55)}
+
+</style>
+</head>
+<body>
+<div class="topbar">Voucher</div>
+<div class="wrap">
+  <div class="toolbar">
+    <input id="search" type="search" placeholder="Cari invoice, Ref. No, nama, status..." aria-label="Cari data">
+    <select id="sortColumn" aria-label="Urutkan berdasarkan" style="padding:10px;border:1px solid #b8cbd5;border-radius:5px;background:#fff;max-width:210px">
+      <option value="0">Urutkan: No.</option><option value="1">Id invoice</option><option value="2">Ref. No</option><option value="3">Status</option><option value="4">By</option><option value="5">Nama</option><option value="6">Tanggal Request</option><option value="7">Tanggal Proses</option><option value="8">Nominal</option><option value="9">Bank Tujuan</option>
+    </select>
+    <button class="secondary" id="sortAscBtn" title="Urutkan naik">↑ Atas ke Bawah</button>
+    <button class="secondary" id="sortDescBtn" title="Urutkan turun">↓ Bawah ke Atas</button>
+    <button class="secondary" id="resetSortBtn">Reset Urutan</button>
+    <button class="primary" id="addBtn">＋ Tambah Data</button>
+    <button class="secondary" id="importBtn">⇩ Import / Tempel Tabel</button>
+    <button class="secondary" id="copyAllBtn">Copy Semua</button>
+    <button class="danger" id="resetDataBtn">✕ Reset Data</button>
+    <button class="secondary" id="exportBtn">Export CSV</button>
+  </div>
+  <div class="table-wrap">
+    <table id="voucherTable">
+      <thead><tr id="headerRow"></tr></thead>
+      <tbody id="bodyRows"></tbody>
+    </table>
+  </div>
+  <p class="small-note">Pilih kolom lalu klik <b>↑ Atas ke Bawah</b> atau <b>↓ Bawah ke Atas</b>. Seluruh baris transaksi ikut berpindah bersama-sama, jadi invoice, username, tanggal, nominal, dan bank tidak tertukar. “Reset Urutan” mengembalikan urutan awal. Copy Semua dan Export CSV mengikuti urutan tampilan saat ini.</p>
+</div>
+<div class="modal" id="importModal">
+ <div class="dialog">
+  <h2>Import / Tempel Data Voucher</h2>
+  <p>Salin tabel dari Excel atau panel lain, lalu tempel di sini. Format yang didukung: kolom dipisahkan tab (TSV) atau koma (CSV). Baris judul boleh disertakan.</p>
+  <textarea id="importText" placeholder="No.&#9;Id invoice&#9;Ref. No&#9;Status&#9;By&#9;Nama&#9;Tanggal Request&#9;Tanggal Proses&#9;Nominal&#9;Bank Tujuan"></textarea>
+  <div class="dialog-actions"><button class="secondary" id="cancelImport">Batal</button><button class="primary" id="doImport">Import Data</button></div>
+ </div>
+</div>
+<div class="modal" id="editModal">
+ <div class="dialog">
+  <h2 id="editTitle">Tambah Voucher</h2>
+  <p>Isi data tiap kolom. Kolom No. bisa dibiarkan kosong untuk nomor otomatis.</p>
+  <div id="editFields" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px"></div>
+  <div class="dialog-actions"><button class="secondary" id="cancelEdit">Batal</button><button class="primary" id="saveEdit">Simpan</button></div>
+ </div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const columns=["No.","Id invoice","Ref. No","Status","By","Nama","Tanggal Request","Tanggal Proses","Nominal","Bank Tujuan"];
+const initialRows=[
+["1","414426479","C26A261013_FD1X1W0SCAE2ZA6UZ2R","Accepted","PGA","casjtoto123","13-10-2026 04:58:34","13-10-2026 04:59:50","58,184","PGA:QRIS"],
+["2","414426216","C26A261013_FD1IC3SF07LA9J8HDIH","Accepted","PGA","castoto98","13-10-2026 04:45:55","13-10-2026 04:50:42","50,984","PGA:QRIS"],
+["3","414426113","C26A261013_FD2RXF94NVZBHN4A61L","Accepted","PGA","arijum","13-10-2026 04:40:47","13-10-2026 04:41:46","20,000","PGA:QRIS"],
+["4","414426050","C26A261013_FD1BEAR51ZK5MJ VHFUE".replace(" ",""),"Accepted","PGA","mes2788","13-10-2026 04:38:12","13-10-2026 04:38:39","317,718","PGA:QRIS"],
+["5","414425880","C26A261013_FD1CDZ9C78ZISB81DVI","Accepted","PGA","lemoh12","13-10-2026 04:30:57","13-10-2026 04:31:41","30,152","PGA:QRIS"],
+["6","414425655","C26A261013_FD1UUGDN6IML432JZRM","Accepted","PGA","zeko77","13-10-2026 04:21:39","13-10-2026 04:22:32","19,229","PGA:QRIS"],
+["7","414425579","C26A261013_FD1FXB3CCOIFN5CO3GG","Accepted","PGA","lalalajp9","13-10-2026 04:18:09","13-10-2026 04:18:35","400,933","PGA:QRIS"],
+["8","414425466","C26A261013_FD2QGBWBN4R4KKP3NI1","Accepted","PGA","carrilo","13-10-2026 04:12:43","13-10-2026 04:13:17","1,000,420","PGA:QRIS"],
+["9","414425365","C26A261013_FD2ONKMFVO5NLYGOU6W","Accepted","PGA","jispan01","13-10-2026 04:09:31","13-10-2026 04:09:52","70,533","PGA:QRIS"],
+["10","414425339","C26A261013_FD1RQ2PEUB25TX5XV8R","Accepted","PGA","barcas99","13-10-2026 04:08:50","13-10-2026 04:09:54","100,167","PGA:QRIS"],
+["11","414425174","C26A261013_FD1QCMJOTX6WW68PSQ5","Accepted","PGA","eengon","13-10-2026 04:02:33","13-10-2026 04:03:34","100,676","PGA:QRIS"],
+["12","414425112","C26A261013_FD18XFWICGWJ9LBST8O","Accepted","PGA","lemoh12","13-10-2026 04:00:29","13-10-2026 04:01:22","10,927","PGA:QRIS"],
+["13","414424907","C26A261013_FD22H9HZCX4PW08KDH2","Accepted","PGA","lemoh12","13-10-2026 03:52:00","13-10-2026 03:52:29","35,350","PGA:QRIS"],
+["14","414424897","C26A261013_FD1EEESQINX6TGM6Q0Y","Accepted","PGA","kontolgde","13-10-2026 03:51:37","13-10-2026 03:53:01","50,648","PGA:QRIS"],
+["15","414424773","C26A261013_FD2G64AB26NDWR53WH6","Accepted","PGA","kangmul","13-10-2026 03:46:58","13-10-2026 03:48:14","30,969","PGA:QRIS"],
+["16","414424706","C26A261013_FD1FQK4P0DV90HRJ59","Accepted","PGA","evo2222","13-10-2026 03:44:02","13-10-2026 03:44:55","10,738","PGA:QRIS"],
+["17","414424559","C26A261013_FD13JA063L0N51DAU6G","Accepted","PGA","panamas","13-10-2026 03:38:23","13-10-2026 03:39:17","100,059","PGA:QRIS"],
+["18","414424536","C26A261013_FD2R46ZBHVL9HRCUJPX","Accepted","PGA","ongkek","13-10-2026 03:37:23","13-10-2026 03:38:00","29,892","PGA:QRIS"],
+["19","414424104","C26A261013_FD2TDSCKVPK30BG3R75","Accepted","PGA","yunxx","13-10-2026 03:20:33","13-10-2026 03:21:37","75,260","PGA:QRIS"]
+];
+let rows=initialRows.map(r=>[...r]), editIndex=null;
+let sortState={column:null,direction:1};
+const $=id=>document.getElementById(id);
+function toast(msg){const t=$("toast");t.textContent=msg;t.style.display="block";clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.style.display="none",1800)}
+async function copyText(text){try{await navigator.clipboard.writeText(String(text??""));toast("Berhasil disalin!")}catch(e){const ta=document.createElement("textarea");ta.value=String(text??"");document.body.appendChild(ta);ta.select();const ok=document.execCommand("copy");ta.remove();toast(ok?"Berhasil disalin!":"Gagal menyalin. Izinkan akses clipboard.")}}
+function toTSV(arr){return arr.map(r=>r.map(v=>String(v??"").replace(/\t/g," ")).join("\t")).join("\n")}
+function render(){
+ const hr=$("headerRow");hr.innerHTML="";
+ columns.forEach((c,i)=>{const th=document.createElement("th");th.textContent=c;const b=document.createElement("button");b.className="copy-head";b.textContent="Copy Kolom";b.onclick=()=>copyText(filteredRows().map(r=>r[i]).join("\n"));th.appendChild(b);hr.appendChild(th)});
+ const actionTh=document.createElement("th");actionTh.textContent="Aksi";hr.appendChild(actionTh);
+ const body=$("bodyRows");body.innerHTML="";
+ filteredRows().forEach((r)=>{const originalIndex=rows.indexOf(r),tr=document.createElement("tr");
+ r.forEach((v,i)=>{const td=document.createElement("td"),cell=document.createElement("div");cell.className="cell";const span=document.createElement("span");span.textContent=v;if(i===3&&v==="Accepted")span.className="status";const b=document.createElement("button");b.className="copy-cell";b.textContent="Copy";b.title="Salin "+columns[i];b.onclick=()=>copyText(v);cell.append(span,b);td.appendChild(cell);tr.appendChild(td)});
+ const td=document.createElement("td"),actions=document.createElement("div");actions.className="actions";const copy=document.createElement("button");copy.className="primary";copy.textContent="Copy Baris";copy.onclick=()=>copyText(toTSV([columns,r]));const edit=document.createElement("button");edit.className="secondary";edit.textContent="Edit";edit.onclick=()=>openEdit(originalIndex);const del=document.createElement("button");del.className="danger";del.textContent="Hapus";del.onclick=()=>{if(confirm("Hapus data voucher ini?")){rows.splice(originalIndex,1);render()}};actions.append(copy,edit,del);td.append(actions);tr.appendChild(td);body.appendChild(tr)});
+}
+function filteredRows(){
+ const q=$("search").value.trim().toLowerCase();
+ const result=rows.filter(r=>r.join(" ").toLowerCase().includes(q));
+ if(sortState.column===null)return result;
+ const col=sortState.column, dir=sortState.direction;
+ const numericCols=[0,1,8];
+ const dateCols=[6,7];
+ const parseDate=v=>{const m=String(v).match(/^(\d{1,2})-(\d{1,2})-(\d{4})\s+(\d{1,2}):(\d{2})(?::(\d{2}))?$/);return m?new Date(+m[3],+m[2]-1,+m[1],+m[4],+m[5],+(m[6]||0)).getTime():NaN};
+ return result.sort((a,b)=>{
+   const av=String(a[col]??"").trim(), bv=String(b[col]??"").trim();
+   let cmp=0;
+   if(numericCols.includes(col)){
+     const an=Number(av.replace(/[^0-9.-]/g,"")), bn=Number(bv.replace(/[^0-9.-]/g,""));
+     if(Number.isFinite(an)&&Number.isFinite(bn))cmp=an-bn;else cmp=av.localeCompare(bv,undefined,{numeric:true,sensitivity:"base"});
+   }else if(dateCols.includes(col)){
+     const ad=parseDate(av), bd=parseDate(bv);
+     if(Number.isFinite(ad)&&Number.isFinite(bd))cmp=ad-bd;else cmp=av.localeCompare(bv,undefined,{numeric:true,sensitivity:"base"});
+   }else cmp=av.localeCompare(bv,undefined,{numeric:true,sensitivity:"base"});
+   return cmp*dir;
+ });
+}
+function openEdit(index=null){editIndex=index;$("editTitle").textContent=index===null?"Tambah Voucher":"Edit Voucher";const box=$("editFields");box.innerHTML="";columns.forEach((c,i)=>{const label=document.createElement("label");label.textContent=c;label.style.cssText="display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:bold";const input=document.createElement("input");input.dataset.col=i;input.value=index===null?(i===0?String(rows.length+1):""):rows[index][i];input.placeholder=c;input.style.cssText="padding:9px;border:1px solid #c3d4da;border-radius:5px;min-width:0";label.appendChild(input);box.appendChild(label)});$("editModal").classList.add("open")}
+$("search").addEventListener("input",render);
+$("sortAscBtn").onclick=()=>{sortState={column:Number($("sortColumn").value),direction:1};render();toast("Seluruh baris diurutkan dari kecil/A ke besar/Z")};
+$("sortDescBtn").onclick=()=>{sortState={column:Number($("sortColumn").value),direction:-1};render();toast("Seluruh baris diurutkan dari besar/Z ke kecil/A")};
+$("resetSortBtn").onclick=()=>{sortState={column:null,direction:1};render();toast("Urutan awal dipulihkan")};
+$("addBtn").onclick=()=>openEdit();$("cancelEdit").onclick=()=>$("editModal").classList.remove("open");
+$("saveEdit").onclick=()=>{const vals=[...$("editFields").querySelectorAll("input")].map(x=>x.value.trim());if(vals.every(v=>!v)){toast("Isi setidaknya satu kolom.");return}if(!vals[0])vals[0]=editIndex===null?String(rows.length+1):rows[editIndex][0];if(editIndex===null)rows.unshift(vals);else rows[editIndex]=vals;$("editModal").classList.remove("open");render();toast("Data disimpan")};
+$("importBtn").onclick=()=>$("importModal").classList.add("open");$("cancelImport").onclick=()=>$("importModal").classList.remove("open");
+$("doImport").onclick=()=>{const raw=$("importText").value.trim();if(!raw){toast("Tempel data terlebih dahulu.");return}const lines=raw.split(/\r?\n/).filter(x=>x.trim());const parseCSV=line=>{const out=[];let value="",quoted=false;for(let i=0;i<line.length;i++){const ch=line[i];if(ch==='"'&&line[i+1]==='"'&&quoted){value+='"';i++}else if(ch==='"'){quoted=!quoted}else if(ch===","&&!quoted){out.push(value);value=""}else{value+=ch}}out.push(value);return out};let parsed=lines.map(line=>line.includes("\t")?line.split("\t"):parseCSV(line));if(parsed.length&&parsed[0].some(x=>columns.some(c=>c.toLowerCase()===x.trim().toLowerCase())))parsed.shift();const cleaned=parsed.filter(r=>r.some(x=>String(x).trim())).map((r,i)=>{r=r.map(x=>String(x).trim());if(r.length>columns.length)r=r.slice(0,columns.length);while(r.length<columns.length)r.push("");if(!r[0])r[0]=String(i+1);return r});if(!cleaned.length){toast("Data tidak terbaca. Pastikan tabel berisi kolom voucher.");return}rows=cleaned;$("importText").value="";$("importModal").classList.remove("open");render();toast(cleaned.length+" baris diimpor; data lama diganti")};
+$("resetDataBtn").onclick=()=>{
+  if(!rows.length){toast("Data sudah kosong.");return}
+  if(confirm("Yakin ingin mengosongkan SEMUA data voucher? Tindakan ini tidak bisa dibatalkan.")){
+    rows=[];
+    $("search").value="";
+    render();
+    toast("Semua data voucher berhasil dikosongkan.");
+  }
+};
+$("copyAllBtn").onclick=()=>copyText(toTSV([columns,...filteredRows()]));$("exportBtn").onclick=()=>{const csv=[columns,...filteredRows()].map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");const blob=new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="data-voucher.csv";a.click();URL.revokeObjectURL(a.href)};
+render();
+</script>
+</body>
+</html>
