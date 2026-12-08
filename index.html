@@ -134,7 +134,9 @@ const initialRows=[
 ["18","414424536","C26A261013_FD2R46ZBHVL9HRCUJPX","Accepted","PGA","ongkek","13-10-2026 03:37:23","13-10-2026 03:38:00","29,892","PGA:QRIS"],
 ["19","414424104","C26A261013_FD2TDSCKVPK30BG3R75","Accepted","PGA","yunxx","13-10-2026 03:20:33","13-10-2026 03:21:37","75,260","PGA:QRIS"]
 ];
-let rows=initialRows.map(r=>[...r]), editIndex=null;
+const STORAGE_KEY="voucherPanelRows_v3";
+let rows=(()=>{try{const saved=localStorage.getItem(STORAGE_KEY);return saved===null?[]:JSON.parse(saved)}catch(e){return []}})(), editIndex=null;
+function saveRows(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(rows))}catch(e){console.warn("Gagal menyimpan data",e)}}
 let sortState={column:null,direction:1};
 const $=id=>document.getElementById(id);
 function toast(msg){const t=$("toast");t.textContent=msg;t.style.display="block";clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.style.display="none",1800)}
@@ -176,17 +178,17 @@ $("sortAscBtn").onclick=()=>{sortState={column:Number($("sortColumn").value),dir
 $("sortDescBtn").onclick=()=>{sortState={column:Number($("sortColumn").value),direction:-1};render();toast("Seluruh baris diurutkan dari besar/Z ke kecil/A")};
 $("resetSortBtn").onclick=()=>{sortState={column:null,direction:1};render();toast("Urutan awal dipulihkan")};
 $("addBtn").onclick=()=>openEdit();$("cancelEdit").onclick=()=>$("editModal").classList.remove("open");
-$("saveEdit").onclick=()=>{const vals=[...$("editFields").querySelectorAll("input")].map(x=>x.value.trim());if(vals.every(v=>!v)){toast("Isi setidaknya satu kolom.");return}if(!vals[0])vals[0]=editIndex===null?String(rows.length+1):rows[editIndex][0];if(editIndex===null)rows.unshift(vals);else rows[editIndex]=vals;$("editModal").classList.remove("open");render();toast("Data disimpan")};
+$("saveEdit").onclick=()=>{const vals=[...$("editFields").querySelectorAll("input")].map(x=>x.value.trim());if(vals.every(v=>!v)){toast("Isi setidaknya satu kolom.");return}if(!vals[0])vals[0]=editIndex===null?String(rows.length+1):rows[editIndex][0];if(editIndex===null)rows.unshift(vals);else rows[editIndex]=vals;saveRows();$("editModal").classList.remove("open");render();toast("Data disimpan")};
 $("importBtn").onclick=()=>$("importModal").classList.add("open");$("cancelImport").onclick=()=>$("importModal").classList.remove("open");
 $("doImport").onclick=()=>{const raw=$("importText").value.trim();if(!raw){toast("Tempel data terlebih dahulu.");return}const lines=raw.split(/\r?\n/).filter(x=>x.trim());const parseCSV=line=>{const out=[];let value="",quoted=false;for(let i=0;i<line.length;i++){const ch=line[i];if(ch==='"'&&line[i+1]==='"'&&quoted){value+='"';i++}else if(ch==='"'){quoted=!quoted}else if(ch===","&&!quoted){out.push(value);value=""}else{value+=ch}}out.push(value);return out};let parsed=lines.map(line=>line.includes("\t")?line.split("\t"):parseCSV(line));if(parsed.length&&parsed[0].some(x=>columns.some(c=>c.toLowerCase()===x.trim().toLowerCase())))parsed.shift();const cleaned=parsed.filter(r=>r.some(x=>String(x).trim())).map((r,i)=>{r=r.map(x=>String(x).trim());if(r.length>columns.length)r=r.slice(0,columns.length);while(r.length<columns.length)r.push("");if(!r[0])r[0]=String(i+1);return r});if(!cleaned.length){toast("Data tidak terbaca. Pastikan tabel berisi kolom voucher.");return}rows=cleaned;$("importText").value="";$("importModal").classList.remove("open");render();toast(cleaned.length+" baris diimpor; data lama diganti")};
+
 $("resetDataBtn").onclick=()=>{
-  if(!rows.length){toast("Data sudah kosong.");return}
-  if(confirm("Yakin ingin mengosongkan SEMUA data voucher? Tindakan ini tidak bisa dibatalkan.")){
-    rows=[];
-    $("search").value="";
-    render();
-    toast("Semua data voucher berhasil dikosongkan.");
-  }
+  if(!confirm("Yakin ingin menghapus SEMUA data voucher? Data yang dihapus tidak dapat dikembalikan."))return;
+  rows=[];
+  saveRows();
+  $("search").value="";
+  render();
+  toast("Semua data voucher berhasil dikosongkan.");
 };
 $("copyAllBtn").onclick=()=>copyText(toTSV([columns,...filteredRows()]));$("exportBtn").onclick=()=>{const csv=[columns,...filteredRows()].map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");const blob=new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="data-voucher.csv";a.click();URL.revokeObjectURL(a.href)};
 render();
